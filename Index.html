@@ -1,0 +1,123 @@
+import React, { useState } from "react";
+import ReactDOM from "react-dom";
+
+// ----------------------
+// Parts Catalog
+// ----------------------
+const parts = {
+  chassis: [
+    { id: "chassis_slim", name: "Slim 3m Chassis", width: 0.5, height: 0.8, length: 3, color: "#333" },
+    { id: "chassis_wide", name: "Wide 3m Chassis", width: 1.2, height: 1, length: 3, color: "#555" }
+  ],
+  wheels: [
+    { id: "wheel_large", name: "Large Wheel", size: 0.5, color: "#222" },
+    { id: "wheel_medium", name: "Medium Wheel", size: 0.3, color: "#666" }
+  ],
+  turrets: [
+    { id: "turret_small", name: "Small Turret", color: "#999" },
+    { id: "turret_lance", name: "Lance Turret", color: "#f00" }
+  ]
+};
+
+// ----------------------
+// Robot Builder Component
+// ----------------------
+function RobotBuilder() {
+  const [selectedParts, setSelectedParts] = useState({
+    chassis: null,
+    wheels: [],
+    turret: null
+  });
+
+  const handleSelect = (category, part) => {
+    if (category === "wheels") {
+      let newWheels = [...selectedParts.wheels];
+      if (!newWheels.includes(part)) newWheels.push(part);
+      setSelectedParts({ ...selectedParts, wheels: newWheels });
+    } else {
+      setSelectedParts({ ...selectedParts, [category]: part });
+    }
+  };
+
+  const renderRobot = () => {
+    const chassis = selectedParts.chassis;
+    const wheels = selectedParts.wheels;
+    const turret = selectedParts.turret;
+
+    return (
+      <svg width="600" height="200">
+        {/* Chassis */}
+        {chassis && (
+          <rect
+            x={150}
+            y={100 - chassis.height * 50}
+            width={chassis.length * 50}
+            height={chassis.height * 50}
+            fill={chassis.color}
+          />
+        )}
+        {/* Wheels */}
+        {wheels.map((wheel, index) => (
+          <circle
+            key={index}
+            cx={150 + index * 100 + 25}
+            cy={100}
+            r={wheel.size * 50}
+            fill={wheel.color}
+          />
+        ))}
+        {/* Turret */}
+        {turret && (
+          <rect
+            x={250}
+            y={80}
+            width={50}
+            height={20}
+            fill={turret.color}
+          />
+        )}
+      </svg>
+    );
+  };
+
+  return (
+    <div>
+      <h2>Robot Builder</h2>
+      <div style={{ display: "flex" }}>
+        {Object.keys(parts).map((category) => (
+          <div key={category} style={{ margin: "0 20px" }}>
+            <h3>{category}</h3>
+            {parts[category].map((part) => (
+              <button
+                key={part.id}
+                style={{ display: "block", margin: "5px 0" }}
+                onClick={() => handleSelect(category, part)}
+              >
+                {part.name}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div style={{ marginTop: 20 }}>{renderRobot()}</div>
+    </div>
+  );
+}
+
+// ----------------------
+// App Component
+// ----------------------
+function App() {
+  return (
+    <div style={{ padding: 20 }}>
+      <h1>Robot Configurator</h1>
+      <RobotBuilder />
+    </div>
+  );
+}
+
+// ----------------------
+// Render to DOM
+// ----------------------
+ReactDOM.render(<App />, document.getElementById("root"));
